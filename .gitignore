@@ -1,0 +1,4 @@
+docker-compose.yml
+backend/.venv/
+.env
+__pycache__
