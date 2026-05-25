@@ -1,39 +1,42 @@
 from typing import Annotated, Optional
-from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from app.core.config import settings
 from app.core.database import get_session
 from app.models import User
 
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/auth/login",
-    auto_error=False,
-)
+bearer_scheme = HTTPBearer(auto_error=False)
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
+
 def get_current_user(
-    session:SessionDep,
-    token:Annotated[Optional[str], Depends(oauth2_scheme)],
-)->User:
-    if not token:
+    session: SessionDep,
+    credentials: Annotated[
+        Optional[HTTPAuthorizationCredentials],
+        Depends(bearer_scheme),
+    ],
+) -> User:
+    if not credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Login required",
-            headers={"WWW-Authenticate": "Bearer"},
         )
+
+    token = credentials.credentials
+
     try:
         payload = jwt.decode(
             token,
             settings.secret_key,
             algorithms=[settings.algorithm],
         )
+
         user_id = payload.get("sub")
 
         if user_id is None:
@@ -47,8 +50,8 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
         )
-    
-    user=session.get(User,user_id)
+
+    user = session.get(User, user_id)
 
     if not user:
         raise HTTPException(
@@ -64,12 +67,18 @@ def get_current_user(
 
     return user
 
+
 def get_optional_current_user(
     session: SessionDep,
-    token: Annotated[Optional[str], Depends(oauth2_scheme)],
+    credentials: Annotated[
+        Optional[HTTPAuthorizationCredentials],
+        Depends(bearer_scheme),
+    ],
 ) -> Optional[User]:
-    if not token:
+    if not credentials:
         return None
+
+    token = credentials.credentials
 
     try:
         payload = jwt.decode(
@@ -77,12 +86,13 @@ def get_optional_current_user(
             settings.secret_key,
             algorithms=[settings.algorithm],
         )
+
         user_id = payload.get("sub")
 
         if user_id is None:
             return None
 
-        user = session.get(User, UUID(user_id))
+        user = session.get(User, user_id)
 
         if not user or not user.is_active:
             return None
@@ -91,4 +101,3 @@ def get_optional_current_user(
 
     except JWTError:
         return None
-

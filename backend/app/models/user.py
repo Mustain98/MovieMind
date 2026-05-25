@@ -7,7 +7,7 @@ from pydantic import EmailStr
 class User(SQLModel,table=True):
     __tablename__="users"
 
-    id:str=Field(primary_key=True,default_factory=lambda:str(uuid.uuid4()))
+    id: str = Field(primary_key=True, default_factory=lambda: str(uuid.uuid4()))
     username:str=Field(unique=True)
     email:EmailStr=Field(unique=True)
     password:str=Field(nullable=False)

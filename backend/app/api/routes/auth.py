@@ -44,7 +44,7 @@ def register_user(data: UserCreate, session: SessionDep):
         username=data.username,
         email=data.email,
         full_name=data.full_name,
-        hashed_password=get_password_hash(data.password),
+        password=get_password_hash(data.password),
     )
 
     session.add(user)
@@ -65,16 +65,16 @@ def login_user(data: UserLogin, session: SessionDep):
 
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
+            status_code=401,
             detail="Invalid username/email or password",
         )
 
-    if not verify_password(data.password, user.hashed_password):
+    if not verify_password(data.password, user.password):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
+            status_code=401,
             detail="Invalid username/email or password",
         )
 
     access_token = create_access_token(subject=user.id)
 
-    return Token(access_token=access_token)
+    return Token(access_token=access_token, token_type="bearer")
