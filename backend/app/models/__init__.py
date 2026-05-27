@@ -15,6 +15,8 @@ from app.models.comment import Comment
 from app.models.watchlist import Watchlist
 from app.models.recommendation import RecommendationHistory
 
+from app.models.movie_event import MovieEvent,Sentiment
+
 
 __all__ = [
     "User",
@@ -30,4 +32,6 @@ __all__ = [
     "Comment",
     "Watchlist",
     "RecommendationHistory",
+    "MovieEvent",
+    "Sentiment",
 ]

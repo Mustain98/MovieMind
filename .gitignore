@@ -4,3 +4,5 @@ backend/.venv/
 __pycache__
 scripts
 .DS_Store
+backend/tests/
+.pytest_cache

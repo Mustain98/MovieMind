@@ -8,7 +8,6 @@ class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     email: EmailStr
     password: str = Field(min_length=6, max_length=128)
-    full_name: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -20,7 +19,6 @@ class UserRead(BaseModel):
     id: UUID
     username: str
     email: EmailStr
-    full_name: Optional[str] = None
     is_active: bool
 
 
