@@ -20,6 +20,7 @@ class UserRead(BaseModel):
     username: str
     email: EmailStr
     is_active: bool
+    is_superuser: bool
 
 
 class Token(BaseModel):
@@ -29,3 +30,4 @@ class Token(BaseModel):
 
 class TokenPayload(BaseModel):
     sub: Optional[str] = None
+    is_superuser: bool = False

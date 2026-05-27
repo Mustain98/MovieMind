@@ -6,7 +6,7 @@ from transformers import pipeline
 from app.models import MovieEvent, Sentiment
 
 
-sentiment_pipeline = None
+_sentiment_pipeline = None
 
 
 LABEL_MAP = {
@@ -19,6 +19,18 @@ LABEL_MAP = {
 }
 
 
+def get_sentiment_pipeline():
+    global _sentiment_pipeline
+
+    if _sentiment_pipeline is None:
+        _sentiment_pipeline = pipeline(
+            "sentiment-analysis",
+            model="cardiffnlp/twitter-roberta-base-sentiment-latest",
+        )
+
+    return _sentiment_pipeline
+
+
 def analyze_sentiment(text: str) -> Sentiment:
     if not text or not text.strip():
         return Sentiment.Neutral
@@ -27,18 +39,6 @@ def analyze_sentiment(text: str) -> Sentiment:
     label = result["label"]
 
     return LABEL_MAP.get(label, Sentiment.Neutral)
-
-
-def get_sentiment_pipeline():
-    global sentiment_pipeline
-
-    if sentiment_pipeline is None:
-        sentiment_pipeline = pipeline(
-            "sentiment-analysis",
-            model="cardiffnlp/twitter-roberta-base-sentiment-latest",
-        )
-
-    return sentiment_pipeline
 
 
 def get_rating_sentiment(rating: float) -> Sentiment:

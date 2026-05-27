@@ -21,7 +21,10 @@ def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 
-def create_access_token(subject: str | Any) -> str:
+def create_access_token(
+    subject: str | Any,
+    additional_claims: dict[str, Any] | None = None,
+) -> str:
     expire = datetime.now(timezone.utc) + timedelta(
         minutes=settings.access_token_expire_minutes
     )
@@ -30,6 +33,9 @@ def create_access_token(subject: str | Any) -> str:
         "sub": str(subject),
         "exp": expire,
     }
+
+    if additional_claims:
+        payload.update(additional_claims)
 
     encoded_jwt = jwt.encode(
         payload,

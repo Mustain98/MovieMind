@@ -384,6 +384,24 @@ def create_comment_controller(
 
     return comment
 
+def get_movie_comments_controller(movie_id: str, session: Session):
+    movie = session.get(Movie, movie_id)
+
+    if not movie or not movie.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Movie not found",
+        )
+
+    statement = (
+        select(Comment)
+        .where(Comment.movie_id == movie_id)
+        .where(Comment.is_deleted == False)
+        .order_by(Comment.created_at.desc())
+    )
+
+    return session.exec(statement).all()
+
 def delete_comment_controller(comment_id: str, session: Session, user: User):
     if not user.is_superuser:
         raise HTTPException(

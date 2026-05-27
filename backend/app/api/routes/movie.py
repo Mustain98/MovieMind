@@ -20,6 +20,7 @@ from app.controllers.movie_controller import (
     get_movies_from_watchlist,
     remove_from_watchlist_controller,
     create_comment_controller,
+    get_movie_comments_controller,
     delete_comment_controller,
 )
 
@@ -52,6 +53,13 @@ def search_movies(
     limit: int = Query(default=10, le=50),
 ):
     return search_movies_controller(query, session, limit)
+
+@router.get("/watchlist/me")
+def get_my_watchlist(
+    session: SessionDep,
+    current_user: Annotated[User, Depends(get_current_user)],
+):
+    return get_movies_from_watchlist(session, current_user)
 
 @router.get("/{movie_id}")
 def get_movie_detail(
@@ -86,13 +94,6 @@ def add_to_watchlist(
 ):
     return add_to_watchlist_controller(movie_id, session, current_user)
 
-@router.get("/watchlist/me")
-def get_my_watchlist(
-    session: SessionDep,
-    current_user: Annotated[User, Depends(get_current_user)],
-):
-    return get_movies_from_watchlist(session, current_user)
-
 @router.delete("/{movie_id}/watchlist")
 def remove_from_watchlist(
     movie_id: str,
@@ -113,6 +114,13 @@ def create_comment(
     current_user: Annotated[User, Depends(get_current_user)],
 ):
     return create_comment_controller(movie_id, data, session, current_user)
+
+@router.get("/{movie_id}/comments", response_model=list[CommentRead])
+def get_movie_comments(
+    movie_id: str,
+    session: SessionDep,
+):
+    return get_movie_comments_controller(movie_id, session)
 
 @router.delete("/comments/{comment_id}")
 def delete_comment(

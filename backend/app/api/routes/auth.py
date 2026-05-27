@@ -43,7 +43,6 @@ def register_user(data: UserCreate, session: SessionDep):
     user = User(
         username=data.username,
         email=data.email,
-        full_name=data.full_name,
         password=get_password_hash(data.password),
     )
 
@@ -75,6 +74,11 @@ def login_user(data: UserLogin, session: SessionDep):
             detail="Invalid username/email or password",
         )
 
-    access_token = create_access_token(subject=user.id)
+    access_token = create_access_token(
+        subject=user.id,
+        additional_claims={
+            "is_superuser": user.is_superuser,
+        },
+    )
 
     return Token(access_token=access_token, token_type="bearer")
