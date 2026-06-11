@@ -1,21 +1,20 @@
-from app.models.user import User
+from app.modules.user.model import User
 
-from app.models.movie import Movie
-from app.models.genre import Genre
-from app.models.keyword import Keyword
-from app.models.person import Person
+from app.modules.movie.models import (
+    Movie,
+    Genre,
+    Keyword,
+    Person,
+    MovieGenre,
+    MovieKeyword,
+    MovieCast,
+    MovieDirector,
+)
 
-from app.models.movie_genre import MovieGenre
-from app.models.movie_keyword import MovieKeyword
-from app.models.movie_cast import MovieCast
-from app.models.movie_director import MovieDirector
-
-from app.models.rating import Rating
-from app.models.comment import Comment
-from app.models.watchlist import Watchlist
-from app.models.recommendation import RecommendationHistory
-
-from app.models.movie_event import MovieEvent,Sentiment
+from app.modules.comment.model import Comment
+from app.modules.rating.model import Rating
+from app.modules.watchlist.model import Watchlist
+from app.modules.recommendation.models import RecommendationHistory, MovieEvent, Sentiment
 
 
 __all__ = [

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import create_db_and_tables
 from app.core.vector import create_movie_collection
-from app.api.routes.router import api_router
+from app.api.router import api_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
